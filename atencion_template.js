@@ -23,15 +23,27 @@ function generarContenidoAtencion(data) {
       <td class="at-c">${cell(valorItem, 'NA')}</td>
     </tr>`;
 
-  const pendientesRows = (Array.isArray(data.pendientes) && data.pendientes.length)
-    ? data.pendientes.map(p => `
-      <tr>
+  const FILAS_MIN_PENDIENTES = 6;
+
+  const filaPendienteVacia = () => `
+      <tr class="at-pend-row">
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+      </tr>`;
+
+  const filasConDatos = (Array.isArray(data.pendientes) ? data.pendientes : [])
+    .map(p => `
+      <tr class="at-pend-row">
         <td>${val(p.item)}</td>
         <td>${val(p.causa)}</td>
         <td>${val(p.informado)}</td>
         <td>${val(p.hora)}</td>
-      </tr>`).join('')
-    : `<tr><td colspan="4" style="text-align:center;color:#999;">Sin pendientes registrados</td></tr>`;
+      </tr>`).join('');
+
+  const filasFaltantes = Math.max(0, FILAS_MIN_PENDIENTES - (Array.isArray(data.pendientes) ? data.pendientes.length : 0));
+  const pendientesRows = filasConDatos + Array.from({ length: filasFaltantes }, filaPendienteVacia).join('');
 
   return `
     <style>
@@ -71,6 +83,19 @@ function generarContenidoAtencion(data) {
 
       .at-legend { font-size: 10px; color: #333; margin: 6px 0; }
       .at-legend b { margin-right: 4px; }
+
+      .at-pend-row td {
+        height: 32px;
+        font-size: 11px;
+        vertical-align: top;
+      }
+
+      .at-horas-row td {
+        height: 46px;
+        font-size: 13px;
+        text-align: center;
+        vertical-align: middle;
+      }
 
       .firma-area { height: 70px; padding: 4px 7px; vertical-align: middle; }
       .firma-area img { width: 150px; height: 55px; object-fit: contain; object-position: left center; display: block; }
@@ -169,7 +194,7 @@ function generarContenidoAtencion(data) {
           <th>Inicio de trabajos</th>
           <th>Solución definitiva</th>
         </tr>
-        <tr>
+        <tr class="at-horas-row">
           <td>${val(data.horaLlegada)}</td>
           <td>${val(data.horaInicio)}</td>
           <td>${val(data.horaSolucion)}</td>
@@ -238,7 +263,7 @@ function generarContenidoAtencion(data) {
         ${execRow('E6', 'Modelos y números de serie de equipo', data.items.E6)}
       </table>
 
-      <div class="page-break"></div>
+      <div class="spacer"></div>
 
       <!-- 5. PENDIENTES Y DERIVACIONES -->
       <table>

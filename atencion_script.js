@@ -279,8 +279,8 @@ function slugify(texto) {
 
 function construirNombreArchivo(data) {
     const partes = [];
-    if (data.ticket) partes.push(slugify(data.ticket));
-    if (data.establecimiento) partes.push(slugify(data.establecimiento));
+    if (data.ticket) partes.push('Ticket', slugify(data.ticket));
+    if (data.organismo) partes.push(slugify(data.organismo));
     if (partes.length === 0) partes.push('Atencion_en_Terreno');
     return partes.filter(Boolean).join('_') + '.pdf';
 }
@@ -397,23 +397,47 @@ window.generarPDFAtencion = async function () {
     };
 
     const contenido = generarContenidoAtencion(data);
-    const tempDiv    = document.createElement("div");
+
+    // IMPORTANTE: html2pdf.js clona el elemento que se le pasa (tempDiv) y lo
+    // inserta dentro de SU PROPIO contenedor interno oculto para capturarlo.
+    // Si tempDiv tiene "position: fixed/absolute" en su propio estilo, esa
+    // propiedad se copia al clon, y dentro del contenedor de html2pdf el
+    // contenido "se sale" del flujo normal y no le da tamaño real a ese
+    // contenedor -> html2canvas captura un lienzo vacío (PDF en blanco),
+    // sin lanzar ningún error. Por eso el posicionamiento "fixed" para
+    // ocultarlo de la vista va en un WRAPPER externo (que nunca se clona),
+    // y tempDiv (lo que sí se clona) se deja con posición normal (static).
+    // ANCHO DEL CONTENIDO: debe coincidir con el ancho IMPRIMIBLE de la
+    // página (ancho de página A4 menos los márgenes que se configuran más
+    // abajo en jsPDF), no con el ancho total de la hoja. html2pdf.js arma
+    // internamente un contenedor oculto exactamente de ese ancho imprimible
+    // y lo recorta (overflow:hidden) — si nuestro contenido es más ancho
+    // (ej. usábamos 210mm, el ancho TOTAL de la hoja, en vez del imprimible),
+    // el sobrante de la derecha se recorta silenciosamente. Por eso se
+    // calcula aquí a partir del mismo valor de margen usado en el PDF.
+    const anchoPaginaMM  = 210; // A4 portrait
+    const margenPdfMM    = 8;
+    const anchoImprimibleMM = anchoPaginaMM - (margenPdfMM * 2); // 194mm
+
+    const wrapper = document.createElement("div");
+    Object.assign(wrapper.style, {
+        position: 'fixed',
+        top: '0',
+        left: '0',
+        zIndex: '9999',
+        background: 'white',
+        width: anchoImprimibleMM + 'mm',   // mismo ancho que tempDiv: evita que el "auto"
+        maxWidth: 'none'                   // se achique en ventanas/pantallas angostas y recorte el contenido
+    });
+
+    const tempDiv = document.createElement("div");
     tempDiv.innerHTML        = contenido;
-    tempDiv.style.width      = "210mm";
+    tempDiv.style.width      = anchoImprimibleMM + "mm";
     tempDiv.style.background = "white";
-    tempDiv.style.padding    = "20px";
-    // IMPORTANTE: el div se mantiene DENTRO del viewport (top:0, left:0).
-    // Posicionarlo muy lejos de la pantalla (ej. left:-10000px) hace que
-    // html2canvas capture un lienzo en blanco en Chrome/Edge: el motor de
-    // renderizado no "pinta" contenido tan alejado del área visible.
-    // Por eso se deja en (0,0) y se oculta visualmente detrás del overlay.
-    tempDiv.style.position   = "fixed";
-    tempDiv.style.top        = "0";
-    tempDiv.style.left       = "0";
-    tempDiv.style.zIndex     = "9999";
-    tempDiv.style.opacity    = "1";
-    tempDiv.style.visibility = "visible";
-    document.body.appendChild(tempDiv);
+    tempDiv.style.padding    = "10px";
+
+    wrapper.appendChild(tempDiv);
+    document.body.appendChild(wrapper);
 
     const overlay = document.createElement('div');
     overlay.id = 'pdfOverlay';
@@ -431,11 +455,29 @@ window.generarPDFAtencion = async function () {
     await esperarImagenes(tempDiv);
     await new Promise(resolve => setTimeout(resolve, 200));
 
+    // html2canvas clona la página completa dentro de un iframe oculto cuyo
+    // tamaño usa por defecto el viewport actual del navegador (window.innerWidth
+    // / innerHeight). Si esa ventana es más angosta/baja que el contenido real
+    // del formulario (muy común en notebooks o con la ventana no maximizada),
+    // el contenido se recorta por la derecha y por abajo al capturarlo.
+    // Por eso se fuerza explícitamente el tamaño de la "ventana" de captura al
+    // tamaño real del contenido, con margen de sobra.
+    const anchoCaptura = Math.ceil(wrapper.scrollWidth) + 2;
+    const altoCaptura   = Math.ceil(wrapper.scrollHeight) + 2;
+
     try {
         await html2pdf().set({
             margin: 8,
             filename: construirNombreArchivo(data),
-            html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, scrollX: 0, scrollY: 0 },
+            html2canvas: {
+                scale: 2,
+                backgroundColor: "#ffffff",
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: anchoCaptura,
+                windowHeight: altoCaptura
+            },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
             pagebreak: { mode: ['css', 'legacy'] }
         }).from(tempDiv).save();
@@ -444,7 +486,7 @@ window.generarPDFAtencion = async function () {
         console.error('Error creando PDF:', err);
         alert('Ocurrió un problema generando el PDF. Intente nuevamente.');
     } finally {
-        try { if (document.body.contains(tempDiv)) document.body.removeChild(tempDiv); } catch(e){}
+        try { if (document.body.contains(wrapper)) document.body.removeChild(wrapper); } catch(e){}
         try { if (document.body.contains(overlay)) document.body.removeChild(overlay); } catch(e){}
     }
 };

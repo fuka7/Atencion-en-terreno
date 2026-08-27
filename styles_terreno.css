@@ -230,13 +230,45 @@ table.pendientes-table .col-remove {
 .origen-options input, .resuelve-options input { width: 17px; height: 17px; accent-color: var(--blue); cursor: pointer; }
 
 .resuelve-detalle {
+    margin: 10px 0 0;
+    padding: 12px 14px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--gray-50);
+    transition: border-color .15s, background .15s;
+}
+.resuelve-detalle-title {
+    font-size: 12px;
+    color: var(--gray-600);
+    margin: 0 0 10px;
+}
+.resuelve-detalle-fields {
     display: flex;
     gap: 12px;
-    margin: 6px 0 0 26px;
     flex-wrap: wrap;
 }
-.resuelve-detalle > div { flex: 1; min-width: 160px; }
-.resuelve-detalle input:disabled { background: var(--gray-100); cursor: not-allowed; }
+.resuelve-detalle-fields > div { flex: 1; min-width: 160px; }
+.resuelve-detalle-fields label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+}
+.resuelve-detalle input:disabled {
+    background: var(--gray-100);
+    color: var(--gray-400);
+    cursor: not-allowed;
+}
+/* Cuando el usuario marca "Se deriva a MINSAL" y los campos se habilitan */
+.resuelve-detalle:has(input:not(:disabled)) {
+    border-style: solid;
+    border-color: var(--blue-mid);
+    background: var(--blue-light);
+}
+.resuelve-detalle:has(input:not(:disabled)) .resuelve-detalle-title {
+    color: var(--blue);
+}
 
 /* ===== Tipo de atención ===== */
 .tipo-atencion-options {

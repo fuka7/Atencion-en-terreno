@@ -133,14 +133,25 @@
                 <label><input type="radio" name="resuelve" id="resuelveMDA" value="MDA">MDA</label>
                 <label><input type="radio" name="resuelve" id="resuelveMinsal" value="Se deriva a MINSAL">Se deriva a MINSAL</label>
             </div>
-            <div class="resuelve-detalle">
-                <div>
-                    <input type="text" id="resolutorNombre" placeholder="Resolutor" disabled>
-                </div>
-                <div>
-                    <input type="time" id="resolutorHora" disabled>
+            <div class="resuelve-detalle" id="resuelveDetalleBox">
+                <p class="resuelve-detalle-title">Si se deriva a MINSAL, complete quién y cuándo recibe el caso</p>
+                <div class="resuelve-detalle-fields">
+                    <div>
+                        <label for="resolutorNombre">Nombre del resolutor</label>
+                        <input type="text" id="resolutorNombre" placeholder="Nombre y apellido" disabled>
+                    </div>
+                    <div>
+                        <label for="resolutorHora">Hora de derivación</label>
+                        <input type="time" id="resolutorHora" disabled>
+                    </div>
                 </div>
             </div>
+        </section>
+
+        <!-- 4. EJECUCIÓN -->
+        <section class="card">
+            <h2><span class="section-icon">✅</span> 4. Ejecución</h2>
+            <p class="section-note">Marca cada línea al momento de hacerla.</p>
 
             <div class="legend-box">
                 <span><b>C</b> Conforme, el usuario lo verificó</span>
@@ -148,12 +159,6 @@
                 <span><b>NA</b> No aplica a esta atención</span>
             </div>
             <p class="section-note" style="margin-top:-6px;">Ninguna casilla queda en blanco. Un ítem sin marcar se lee después como «no se hizo».</p>
-        </section>
-
-        <!-- 4. EJECUCIÓN -->
-        <section class="card">
-            <h2><span class="section-icon">✅</span> 4. Ejecución</h2>
-            <p class="section-note">Marca cada línea al momento de hacerla.</p>
 
             <div class="exec-group" id="grupoA">
                 <div class="exec-group-title">A · Instalación física</div>
@@ -430,7 +435,7 @@
 <script src="atencion_template.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
 <script src="validaciones.js"></script>
 <script src="atencion_script.js"></script>
 
