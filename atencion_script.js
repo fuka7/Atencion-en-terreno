@@ -402,9 +402,14 @@ window.generarPDFAtencion = async function () {
     tempDiv.style.width      = "210mm";
     tempDiv.style.background = "white";
     tempDiv.style.padding    = "20px";
+    // IMPORTANTE: el div se mantiene DENTRO del viewport (top:0, left:0).
+    // Posicionarlo muy lejos de la pantalla (ej. left:-10000px) hace que
+    // html2canvas capture un lienzo en blanco en Chrome/Edge: el motor de
+    // renderizado no "pinta" contenido tan alejado del área visible.
+    // Por eso se deja en (0,0) y se oculta visualmente detrás del overlay.
     tempDiv.style.position   = "fixed";
-    tempDiv.style.top        = "10px";
-    tempDiv.style.left       = "-10000px";
+    tempDiv.style.top        = "0";
+    tempDiv.style.left       = "0";
     tempDiv.style.zIndex     = "9999";
     tempDiv.style.opacity    = "1";
     tempDiv.style.visibility = "visible";
@@ -415,11 +420,11 @@ window.generarPDFAtencion = async function () {
     Object.assign(overlay.style, {
         position: 'fixed', top: '0', left: '0',
         width: '100%', height: '100%',
-        background: 'rgba(0,0,0,0.4)',
+        background: 'rgba(255,255,255,0.98)',
         zIndex: '10000', display: 'flex',
         alignItems: 'center', justifyContent: 'center'
     });
-    overlay.innerHTML = '<div style="background:#fff;padding:16px 24px;border-radius:8px;font-family:Arial">Generando PDF, por favor espere...</div>';
+    overlay.innerHTML = '<div style="background:#fff;padding:16px 24px;border-radius:8px;font-family:Arial;border:1px solid #ddd;box-shadow:0 2px 10px rgba(0,0,0,0.15)">Generando PDF, por favor espere...</div>';
     document.body.appendChild(overlay);
 
     await new Promise(resolve => setTimeout(resolve, 300));
@@ -430,7 +435,7 @@ window.generarPDFAtencion = async function () {
         await html2pdf().set({
             margin: 8,
             filename: construirNombreArchivo(data),
-            html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true },
+            html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, scrollX: 0, scrollY: 0 },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
             pagebreak: { mode: ['css', 'legacy'] }
         }).from(tempDiv).save();
