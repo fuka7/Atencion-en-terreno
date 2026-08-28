@@ -513,3 +513,27 @@ table.pendientes-table .col-remove {
         padding: 13px 12px;
     }
 }
+
+/* ======================================================================
+   FIX iOS Safari — caja vacía duplicada en input[type="date"]
+   ------------------------------------------------------------------
+   Bug: en Safari/WebKit de iOS (incluye WebViews como el navegador
+   in-app de WhatsApp), el input[type="date"] vacío dibuja un botón
+   nativo de "borrar" (clear button) que se renderiza como un
+   rectángulo en blanco, viéndose como un segundo campo duplicado
+   justo debajo del real.
+   @supports (-webkit-touch-callout: none) detecta específicamente
+   WebKit de iOS (no aplica en Android, desktop ni otros navegadores).
+   Se apunta solo a input[type="date"], sin tocar time/datetime-local/
+   month/week ni ningún otro campo. ==================================== */
+@supports (-webkit-touch-callout: none) {
+    input[type="date"]::-webkit-clear-button,
+    input[type="date"]::-webkit-inner-spin-button {
+        display: none;
+        -webkit-appearance: none;
+    }
+    input[type="date"] {
+        min-height: 44px;
+        line-height: normal;
+    }
+}
