@@ -185,14 +185,47 @@ function inicializarFirma(canvasId) {
         ctx.strokeStyle = "#1e2d3d";
     }
 
+    // Guardamos el último tamaño real (CSS) del canvas para poder detectar
+    // si un evento "resize" corresponde a un cambio de tamaño genuino
+    // (ej. rotar el celular) o es "ruido" causado por el teclado virtual
+    // (que en muchos navegadores móviles dispara "resize" en la ventana
+    // cada vez que aparece/desaparece, aunque el canvas no cambie de tamaño).
+    let lastCanvasWidth  = 0;
+    let lastCanvasHeight = 0;
+
     function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+
+        // Si el tamaño visual del canvas no cambió, no hacemos nada.
+        // Esto evita que el teclado del celular (al enfocar CUALQUIER
+        // campo del formulario, no solo la firma) borre la firma ya
+        // dibujada, ya que reasignar canvas.width/height SIEMPRE borra
+        // el contenido del canvas, aunque sea al mismo valor.
+        if (rect.width === lastCanvasWidth && rect.height === lastCanvasHeight) {
+            return;
+        }
+
+        // Si el tamaño sí cambió de verdad (ej. rotación de pantalla),
+        // guardamos el dibujo actual para restaurarlo después, en vez
+        // de perder la firma del usuario.
+        const state = firmasState[canvasId];
+        const dataUrlPrevio = (state && state.hasSignature) ? canvas.toDataURL() : null;
+
         const ratio = Math.max(window.devicePixelRatio || 1, 1);
-        const rect  = canvas.getBoundingClientRect();
         canvas.width  = rect.width  * ratio;
         canvas.height = rect.height * ratio;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.scale(ratio, ratio);
         applyCtxStyles();
+
+        lastCanvasWidth  = rect.width;
+        lastCanvasHeight = rect.height;
+
+        if (dataUrlPrevio) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            img.src = dataUrlPrevio;
+        }
     }
 
     window.addEventListener("resize", resizeCanvas);

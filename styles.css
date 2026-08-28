@@ -131,6 +131,10 @@ html, body {
     overflow: visible;
 }
 
+.grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
 /* ===== INPUTS & SELECTS ===== */
 input[type="text"],
 input[type="email"],
@@ -515,6 +519,9 @@ textarea {
 @media (max-width: 860px) {
     .container { padding: 24px 18px 48px; }
     .card { padding: 22px 20px; }
+
+    /* 3 columnas ajustadas -> 2 en tablet, evita achicar demasiado cada campo */
+    .grid-3 { grid-template-columns: 1fr 1fr; }
 }
 
 /* Mobile */
@@ -564,7 +571,8 @@ textarea {
     }
 
     /* Grid de 1 columna */
-    .grid-2 {
+    .grid-2,
+    .grid-3 {
         grid-template-columns: 1fr;
         gap: 10px;
     }
