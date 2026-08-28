@@ -1,7 +1,11 @@
 /* ====== Estilos adicionales para Registro de Atención en Terreno ====== */
 /* Se cargan DESPUÉS de styles.css y reutilizan sus variables (--blue, --gray-*, etc.) */
 
-input[type="time"] {
+input[type="time"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"] {
     width: 100%;
     padding: 11px 14px;
     border: 1.5px solid var(--border);
@@ -11,8 +15,16 @@ input[type="time"] {
     color: var(--gray-800);
     background: #fff;
     transition: border-color .15s, box-shadow .15s;
+    /* Deshabilita el picker nativo en iOS que causa problemas visuales */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
 }
-input[type="time"]:focus {
+input[type="time"]:focus,
+input[type="date"]:focus,
+input[type="datetime-local"]:focus,
+input[type="month"]:focus,
+input[type="week"]:focus {
     outline: none;
     border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(21,96,189,0.12);
@@ -490,4 +502,14 @@ table.pendientes-table .col-remove {
     .origen-options label,
     .resuelve-options label,
     .conformidad-checks label { font-size: 13px; padding: 10px 12px; }
+
+    /* Inputs date/time con font-size 16px en mobile para prevenir zoom automático en iOS */
+    input[type="time"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="month"],
+    input[type="week"] {
+        font-size: 16px;
+        padding: 13px 12px;
+    }
 }
